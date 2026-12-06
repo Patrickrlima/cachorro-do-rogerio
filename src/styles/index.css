@@ -1,0 +1,61 @@
+@import '@fontsource/lilita-one/400.css';
+@import '@fontsource-variable/inter/index.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Valores padrão; o painel em /admin/aparencia sobrescreve via JavaScript. */
+:root {
+  --c-primary: 213 0 0;
+  --c-secondary: 250 222 50;
+  --c-button: 213 0 0;
+  --c-bg: 248 248 248;
+}
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-surface font-sans text-ink antialiased; }
+  :focus-visible { @apply outline-none ring-2 ring-brand ring-offset-2; }
+  input, select, textarea, button { font: inherit; }
+}
+
+@layer components {
+  .field { @apply h-12 w-full rounded-xl border border-zinc-300 bg-white px-3 text-[15px] text-ink placeholder:text-zinc-500 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 disabled:bg-zinc-100; }
+  .label { @apply mb-1.5 block text-[13px] font-bold text-zinc-700; }
+  .card { @apply rounded-2xl bg-white; }
+  .chips { scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .checker {
+    background-color: #121212;
+    background-image: linear-gradient(45deg, #fff 25%, transparent 25%, transparent 75%, #fff 75%),
+      linear-gradient(45deg, #fff 25%, transparent 25%, transparent 75%, #fff 75%);
+    background-size: 12px 12px;
+    background-position: 0 0, 6px 6px;
+  }
+  .safe-bottom { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+}
+
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgb(var(--c-primary) / 0.55); } 100% { box-shadow: 0 0 0 14px rgb(var(--c-primary) / 0); } }
+.pulse-new { animation: pulse-ring 1.4s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---------- Comanda térmica 58 mm / 80 mm ---------- */
+.print-only { display: none; }
+@media print {
+  @page { margin: 0; }
+  body * { visibility: hidden; }
+  .print-only, .print-only * { visibility: visible; }
+  .print-only { display: block; position: absolute; left: 0; top: 0; }
+  .ticket { font-family: 'Courier New', ui-monospace, monospace; color: #000; background: #fff; padding: 2mm 3mm; }
+  .ticket.w58 { width: 58mm; font-size: 10.5px; }
+  .ticket.w80 { width: 80mm; font-size: 12px; }
+  .ticket h1 { font-size: 1.5em; margin: 0; text-align: center; }
+  .ticket .sep { border-top: 1px dashed #000; margin: 2mm 0; }
+  .ticket .row { display: flex; justify-content: space-between; gap: 2mm; }
+  .ticket .big { font-size: 1.35em; font-weight: 700; }
+  .ticket p { margin: 0.6mm 0; }
+}
