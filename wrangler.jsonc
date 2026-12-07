@@ -1,0 +1,22 @@
+// Configuração da Cloudflare (Workers com arquivos estáticos).
+// O site é a pasta "dist" gerada pelo "npm run build".
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cachorro-do-rogerio",
+  "compatibility_date": "2026-12-01",
+  "main": "worker/index.ts",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // rotas do app (/admin, /produto/...) abrem o index.html
+    "not_found_handling": "single-page-application",
+    // só estas duas rotas passam pelo código; o resto é arquivo estático
+    "run_worker_first": ["/sitemap.xml", "/robots.txt"]
+  },
+  // dados PÚBLICOS do Supabase usados só para montar o sitemap
+  "vars": {
+    "SUPABASE_URL": "https://agvxwxbczzpdoephccar.supabase.co",
+    "SUPABASE_ANON_KEY": "sb_publishable_xLJbIoTscEyIstVlN8aLyw_nLaaw9yX"
+  },
+  "observability": { "enabled": true }
+}

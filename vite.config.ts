@@ -3,6 +3,12 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath, URL } from 'node:url';
 
+// Dados PÚBLICOS do Supabase do Cachorro do Rogério (já vão para o navegador de qualquer forma).
+// Usados quando o build não recebe as variáveis (ex.: build da Cloudflare). Um .env local tem prioridade.
+// NUNCA coloque a chave service_role aqui.
+process.env.VITE_SUPABASE_URL ??= 'https://agvxwxbczzpdoephccar.supabase.co';
+process.env.VITE_SUPABASE_ANON_KEY ??= 'sb_publishable_xLJbIoTscEyIstVlN8aLyw_nLaaw9yX';
+
 export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   plugins: [
@@ -49,7 +55,10 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id: string) {
-          if (id.includes('/src/pages/admin/') || id.includes('/src/components/admin/') || id.includes('/src/services/admin')) return 'admin';
+          // código só do painel
+          if (/\/src\/(pages\/admin|components\/admin)\//.test(id) || /\/src\/(services\/adminApi|hooks\/useAdminSettings|hooks\/usePeriodOrders|lib\/analytics|lib\/sound|lib\/csv)/.test(id)) return 'admin';
+          // código compartilhado (cardápio e painel): fica fora do pacote do painel
+          if (/\/src\/(lib|types|store|services|hooks|components\/ui)\//.test(id)) return 'core';
           if (/node_modules\/(react|react-dom|react-router|react-router-dom|scheduler)\//.test(id)) return 'react';
           if (id.includes('node_modules/@supabase/')) return 'supabase';
           return undefined;

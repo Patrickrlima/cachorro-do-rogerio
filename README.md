@@ -15,7 +15,7 @@ Cardápio digital com carrinho, checkout sem cadastro, pedidos pelo WhatsApp e/o
 5. [Execução das migrations](#5-execução-das-migrations)
 6. [Criação do primeiro administrador](#6-criação-do-primeiro-administrador)
 7. [Configuração do WhatsApp e dos 3 modos de pedido](#7-configuração-do-whatsapp-e-dos-3-modos-de-pedido)
-8. [Deploy na Cloudflare Pages](#8-deploy-na-cloudflare-pages)
+8. [Deploy na Cloudflare](#8-deploy-na-cloudflare-workers)
 9. [Primeiros ajustes no painel](#9-primeiros-ajustes-no-painel)
 10. [Manutenção](#10-manutenção)
 11. [Segurança](#11-segurança)
@@ -185,32 +185,37 @@ Taxa de entrega: R$ 5,00
 
 ---
 
-## 8. Deploy na Cloudflare Pages
+## 8. Deploy na Cloudflare (Workers)
+
+O projeto já traz o `wrangler.jsonc`, a configuração da Cloudflare. Ela publica a pasta `dist` com:
+- as rotas do app funcionando (`/admin`, `/produto/...`);
+- o `sitemap.xml` e o `robots.txt` gerados por `worker/index.ts`.
 
 **a) Suba para o GitHub (GitHub Desktop)**
-1. Abra o GitHub Desktop e escolha **File › Add local repository** (selecione a pasta). Se ele pedir, clique em **create a repository**.
-2. Confira que `node_modules`, `dist` e `.env.local` **não** aparecem na lista. O `.gitignore` já cuida disso.
-3. Escreva o resumo "Versão inicial" e clique em **Commit to main**, depois em **Publish repository**. Pode deixar o repositório privado.
+1. **File › Add local repository** e escolha a pasta.
+2. Confira que `node_modules`, `dist` e `.env` **não** aparecem na lista.
+3. Clique em **Commit to main** e depois em **Push origin** (ou **Publish repository** na primeira vez).
 
-**b) Crie o site na Cloudflare**
-1. Entre em https://dash.cloudflare.com e abra **Workers & Pages › Create › Pages › Connect to Git**.
-2. Escolha o repositório.
-3. Configure:
-   - **Framework preset:** Vite (ou *None*)
+**b) Crie o projeto na Cloudflare**
+1. Entre em **Workers & Pages › Create › Import a repository** e escolha o repositório.
+2. Configure:
    - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-4. Em **Environment variables**, adicione as mesmas 3 variáveis do `.env.local`: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` e `VITE_SITE_URL`.
-5. Clique em **Save and Deploy**.
+   - **Deploy command:** `npx wrangler deploy`
+3. Em **Settings › Build › Variables and secrets**, adicione as variáveis de **build**:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_ANON_KEY`
+   - `VITE_SITE_URL`
 
-Pronto: o site fica em `https://SEU-PROJETO.pages.dev`. Para usar domínio próprio, abra **Custom domains**. Depois atualize `VITE_SITE_URL` e faça um novo deploy.
+   Sem elas o site abre com o aviso "Supabase não configurado".
+4. Faça o deploy. O endereço fica `https://cachorro-do-rogerio.SEU-USUARIO.workers.dev`. Para usar domínio próprio, use a aba **Domains**.
+
+A cada **Push origin** no GitHub Desktop, a Cloudflare publica a nova versão sozinha.
 
 **c) Ajuste no Supabase**
 
 Em **Authentication › URL Configuration**, coloque o endereço do site em **Site URL**.
 
-A cada **Push origin** no GitHub Desktop, a Cloudflare publica a nova versão sozinha.
-
-O `sitemap.xml` e o `robots.txt` são gerados pelas *Pages Functions* da pasta `functions/`, que já leem os produtos ativos.
+> Não use o GitHub Pages: ele mostra o código-fonte sem o build (tela branca).
 
 ---
 
@@ -265,7 +270,8 @@ As fotos enviadas pelo painel são convertidas para **WebP** e comprimidas no pr
 ## 12. Estrutura do projeto
 
 ```
-├── functions/               # Cloudflare Pages Functions (sitemap.xml, robots.txt)
+├── worker/index.ts          # Cloudflare Worker (sitemap.xml, robots.txt, entrega do site)
+├── wrangler.jsonc           # configuração da Cloudflare
 ├── public/                  # ícones, logo, banner, página offline, _headers
 ├── scripts/test-db.mjs      # testes do banco num Postgres real (PGlite)
 ├── supabase/
