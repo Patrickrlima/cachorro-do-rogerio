@@ -12,6 +12,8 @@ import { DeleteButton, ImageUpload, PageTitle, Panel, Pill, SortButtons } from '
 import { SaveBar } from '@/components/admin/SaveBar';
 import type { Banner, StoreSettings } from '@/types/db';
 
+const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
 function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
     <label className="flex items-center gap-3">
@@ -40,7 +42,7 @@ export default function AppearancePage() {
   const saveBanner = async () => {
     if (!b?.image_mobile_url && !b?.image_desktop_url) return setErr('Envie ao menos uma imagem.');
     try {
-      await saveRow<Banner>('banners', { id: b.id, title: b.title?.trim() || null, subtitle: b.subtitle?.trim() || null, cta_label: b.cta_label?.trim() || null, cta_url: b.cta_url?.trim() || null, image_desktop_url: b.image_desktop_url ?? null, image_mobile_url: b.image_mobile_url ?? null, is_active: b.is_active ?? true, ...(b.id ? {} : { sort_order: (banners.rows.length + 1) * 10 }) });
+      await saveRow<Banner>('banners', { id: b.id, title: b.title?.trim() || null, subtitle: b.subtitle?.trim() || null, cta_label: b.cta_label?.trim() || null, cta_url: b.cta_url?.trim() || null, image_desktop_url: b.image_desktop_url ?? null, image_mobile_url: b.image_mobile_url ?? null, weekdays: b.weekdays?.length ? [...b.weekdays].sort() : null, is_active: b.is_active ?? true, ...(b.id ? {} : { sort_order: (banners.rows.length + 1) * 10 }) });
       setB(null);
       void banners.reload();
     } catch (e) { setErr(errorMessage(e)); }
@@ -96,7 +98,7 @@ export default function AppearancePage() {
               <li key={x.id} className="flex items-center gap-3 rounded-xl border border-zinc-200 p-2">
                 <SortButtons first={i === 0} last={i === banners.rows.length - 1} onUp={() => void move(i, -1)} onDown={() => void move(i, 1)} />
                 <img src={x.image_mobile_url || x.image_desktop_url || ''} alt="" className="h-14 w-20 rounded-lg object-cover" />
-                <span className="flex-1 text-sm font-bold">{x.title || 'Sem título'}</span>
+                <span className="flex-1 text-sm font-bold">{x.title || 'Sem título'}<span className="block text-xs font-medium text-zinc-600">{x.weekdays?.length ? x.weekdays.map((d) => WEEKDAYS[d]).join(', ') : 'Todos os dias'}</span></span>
                 <Pill on={x.is_active}>{x.is_active ? 'Ativo' : 'Inativo'}</Pill>
                 <button onClick={() => { setErr(null); setB(x); }} aria-label="Editar banner" className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-zinc-100"><Pencil className="h-4 w-4" /></button>
               </li>
@@ -131,6 +133,22 @@ export default function AppearancePage() {
             <TextField label="Subtítulo" optional value={b.subtitle ?? ''} onChange={(e) => setB({ ...b, subtitle: e.target.value })} maxLength={120} />
             <TextField label="Texto do botão" optional value={b.cta_label ?? ''} onChange={(e) => setB({ ...b, cta_label: e.target.value })} placeholder="Ex.: Pedir agora" maxLength={30} />
             <TextField label="Link do botão" optional hint="Ex.: #cardapio ou /produto/combo-familia" value={b.cta_url ?? ''} onChange={(e) => setB({ ...b, cta_url: e.target.value })} />
+            <fieldset className="sm:col-span-2">
+              <legend className="mb-1.5 text-sm font-bold text-zinc-800">Dias em que aparece</legend>
+              <p className="mb-2 text-xs text-zinc-600">Nenhum marcado = aparece todos os dias. Ex.: marque só Segunda para a Segunda da Ressaca.</p>
+              <div className="flex flex-wrap gap-2">
+                {WEEKDAYS.map((label, d) => {
+                  const on = b.weekdays?.includes(d) ?? false;
+                  return (
+                    <button key={d} type="button" aria-pressed={on}
+                      onClick={() => setB({ ...b, weekdays: on ? (b.weekdays ?? []).filter((x) => x !== d) : [...(b.weekdays ?? []), d] })}
+                      className={`h-10 min-w-[52px] rounded-lg border px-3 text-sm font-bold ${on ? 'border-brand bg-brand text-white' : 'border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50'}`}>
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
             <Toggle label="Ativo" checked={b.is_active ?? true} onChange={(v) => setB({ ...b, is_active: v })} />
           </div>
           {err && <div className="mt-3"><Alert kind="error">{err}</Alert></div>}

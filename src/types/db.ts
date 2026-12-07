@@ -72,6 +72,8 @@ export interface Banner {
   cta_url: string | null;
   image_desktop_url: string | null;
   image_mobile_url: string | null;
+  /** Dias em que aparece (0 = domingo). Vazio/null = todos os dias. */
+  weekdays: number[] | null;
   is_active: boolean;
   sort_order: number;
 }

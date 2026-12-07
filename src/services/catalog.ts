@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { localNow } from '@/lib/hours';
 import type {
   Addon,
   AddonGroup,
@@ -57,11 +58,13 @@ export async function loadCatalog(): Promise<Catalog> {
       rows<PaymentMethod>(supabase.from('payment_methods').select('*').eq('is_active', true).order('sort_order'))
     ]);
   if (settings.error) throw settings.error;
+  const weekday = localNow((settings.data as StoreSettings).timezone || 'America/Sao_Paulo').weekday;
+  const todaysBanners = banners.filter((b) => !b.weekdays?.length || b.weekdays.includes(weekday));
   return {
     settings: settings.data as StoreSettings,
     hours,
     special,
-    banners,
+    banners: todaysBanners,
     categories,
     products,
     variants,
